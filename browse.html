@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoundSync</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="logo">
+        <a href="index.html">
+          <span class="logo-icon">🎵</span> SoundSync
+        </a>
+      </div>
+      
+      <ul class="nav-list">
+        <li><a href="browse.html" class="nav-item active"><span class="nav-icon">🏠</span> Home</a></li>
+        <li><a href="#" class="nav-item" onclick="event.preventDefault(); showSearch();"><span class="nav-icon">🔍</span> Search</a></li>
+        <li><a href="#" class="nav-item" onclick="event.preventDefault(); showArtists();"><span class="nav-icon">👤</span> Artists</a></li>
+        <li><a href="playlist.html" class="nav-item"><span class="nav-icon">📚</span> Your Library</a></li>
+      </ul>
+
+      <div class="divider"></div>
+
+      <ul class="nav-list">
+        <li><a href="#" class="nav-item" onclick="event.preventDefault(); showLikedSongs();"><span class="nav-icon">💚</span> Liked Songs</a></li>
+        <li><a href="#" class="nav-item" onclick="event.preventDefault(); showRecentlyPlayed();"><span class="nav-icon">🕐</span> Recently Played</a></li>
+        <li><a href="#" class="nav-item" onclick="event.preventDefault(); showQueue();"><span class="nav-icon">📋</span> Queue</a></li>
+      </ul>
+
+      <div class="user-section">
+        <div class="user-info">
+          <div class="user-avatar">👤</div>
+          <span class="user-name" id="username">User</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- Main View -->
+    <div class="main-view">
+      <div class="content-spacing">
+        <h1 class="greeting" id="greeting">Good evening</h1>
+
+        <!-- Search -->
+        <div id="searchSection" style="display:none;">
+          <div class="section">
+            <div style="position:relative; max-width:500px;">
+              <input type="text" id="searchInput" placeholder="Search for songs, artists..." 
+                     style="width:100%; padding:16px 24px; background:var(--bg-elevated); border:2px solid var(--border); border-radius:28px; color:var(--text-base); font-size:15px; font-weight:500;" 
+                     oninput="handleSearch()" autocomplete="off">
+              <div id="searchSuggestions" class="search-suggestions" style="display:none;"></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="grid" id="searchResults"></div>
+          </div>
+        </div>
+
+        <!-- Artists -->
+        <div id="artistsSection" style="display:none;">
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">All Artists</h2>
+            </div>
+            <div class="grid" id="artistsGrid"></div>
+          </div>
+        </div>
+
+        <!-- Artist Detail -->
+        <div id="artistDetailSection" style="display:none;">
+          <button onclick="backToArtists()" style="background:var(--bg-elevated); border:1px solid var(--border); color:var(--text-base); cursor:pointer; margin-bottom:24px; font-size:14px; font-weight:700; padding:12px 24px; border-radius:24px; transition:all 0.2s;">← Back to Artists</button>
+          <h2 class="section-title" id="artistName" style="margin-bottom:32px;"></h2>
+          <div class="grid" id="artistSongsGrid"></div>
+        </div>
+
+        <!-- Liked -->
+        <div id="likedSection" style="display:none;">
+          <div class="section">
+            <h2 class="section-title">Liked Songs</h2>
+            <div class="grid" id="likedGrid"></div>
+          </div>
+        </div>
+
+        <!-- Recent -->
+        <div id="recentSection" style="display:none;">
+          <div class="section">
+            <h2 class="section-title">Recently Played</h2>
+            <div class="grid" id="recentGrid"></div>
+          </div>
+        </div>
+
+        <!-- Queue -->
+        <div id="queueSection" style="display:none;">
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">Queue</h2>
+              <button class="see-all" onclick="clearQueue()">Clear All</button>
+            </div>
+            <div class="grid" id="queueGrid"></div>
+          </div>
+        </div>
+
+        <!-- Home -->
+        <div id="homeSection">
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">All Songs</h2>
+            </div>
+            <div class="grid" id="songsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Player -->
+    <div class="player" id="player" style="display:none;">
+      <div class="player-info">
+        <div class="player-img" id="playerImg">
+          <div class="player-img-placeholder">🎵</div>
+        </div>
+        <div class="player-details">
+          <h4 id="playerTitle">Song Title</h4>
+          <p id="playerArtist">Artist</p>
+        </div>
+        <button class="control-btn" id="likeBtn" onclick="toggleLike()" style="font-size:22px;" title="Like">🤍</button>
+      </div>
+
+      <div class="player-center">
+        <div class="player-controls">
+          <button class="control-btn shuffle-btn" id="shuffleBtn" onclick="toggleShuffle()" title="Shuffle"></button>
+          <button class="control-btn prev-btn" onclick="previousSong()" title="Previous"></button>
+          <button class="control-btn play-pause-btn" id="playBtn" onclick="togglePlay()" title="Play/Pause"></button>
+          <button class="control-btn next-btn" onclick="nextSong()" title="Next"></button>
+          <button class="control-btn repeat-btn" id="repeatBtn" onclick="toggleRepeat()" title="Repeat"></button>
+        </div>
+        <div class="progress-wrapper">
+          <span class="time" id="currentTime">0:00</span>
+          <div class="progress-bar" onclick="seekTo(event)">
+            <div class="progress" id="progress"></div>
+          </div>
+          <span class="time" id="totalTime">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-right">
+        <button class="control-btn" onclick="openFullscreen()" title="Fullscreen" style="font-size:20px;">⛶</button>
+        <div class="volume-control">
+          <button class="control-btn" id="volumeBtn" onclick="toggleMute()" title="Volume" style="font-size:20px;">🔊</button>
+          <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="100" oninput="changeVolume()">
+        </div>
+      </div>
+
+      <audio id="audioPlayer"></audio>
+    </div>
+  </div>
+
+  <!-- Fullscreen Player -->
+  <div class="fullscreen-player" id="fullscreenPlayer">
+    <div class="fullscreen-header">
+      <button class="close-fullscreen" onclick="closeFullscreen()">↓</button>
+    </div>
+    <div class="fullscreen-content">
+      <div class="fullscreen-img" id="fullscreenImg">
+        <div class="fullscreen-img-placeholder">🎵</div>
+      </div>
+      <div class="fullscreen-info">
+        <h2 id="fullscreenTitle">Song Title</h2>
+        <p id="fullscreenArtist">Artist</p>
+      </div>
+      <div class="fullscreen-controls">
+        <div class="player-center">
+          <div class="player-controls">
+            <button class="control-btn shuffle-btn" onclick="toggleShuffle()" title="Shuffle"></button>
+            <button class="control-btn prev-btn" onclick="previousSong()" title="Previous"></button>
+            <button class="control-btn play-pause-btn" onclick="togglePlay()" title="Play/Pause"></button>
+            <button class="control-btn next-btn" onclick="nextSong()" title="Next"></button>
+            <button class="control-btn repeat-btn" onclick="toggleRepeat()" title="Repeat"></button>
+          </div>
+          <div class="progress-wrapper">
+            <span class="time" id="fullscreenCurrentTime">0:00</span>
+            <div class="progress-bar" onclick="seekTo(event)">
+              <div class="progress" id="fullscreenProgress"></div>
+            </div>
+            <span class="time" id="fullscreenTotalTime">0:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allSongs = [];
+    let currentSongIndex = 0;
+    let queue = [];
+    let likedSongs = JSON.parse(localStorage.getItem('likedSongs')) || [];
+    let recentlyPlayed = JSON.parse(localStorage.getItem('recentlyPlayed')) || [];
+    let isShuffleOn = false;
+    let repeatMode = 'off';
+    let originalQueue = [];
+    let artists = {};
+    let searchTimeout;
+    
+    const audioPlayer = document.getElementById('audioPlayer');
+    const player = document.getElementById('player');
+
+    const username = localStorage.getItem('username');
+    if (!username) window.location.href = 'login.html';
+    else document.getElementById('username').textContent = username;
+
+    const hour = new Date().getHours();
+    let greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('greeting').textContent = greeting;
+
+    function savePlaybackState() {
+      if (queue.length > 0 && queue[currentSongIndex]) {
+        localStorage.setItem('playbackState', JSON.stringify({
+          trackId: queue[currentSongIndex].TrackID,
+          currentTime: audioPlayer.currentTime,
+          isPlaying: !audioPlayer.paused,
+          volume: audioPlayer.volume
+        }));
+      }
+    }
+
+    function restorePlaybackState() {
+      const state = localStorage.getItem('playbackState');
+      if (state && allSongs.length > 0) {
+        const { trackId, currentTime, isPlaying, volume } = JSON.parse(state);
+        const song = allSongs.find(s => s.TrackID === trackId);
+        if (song) {
+          currentSongIndex = allSongs.indexOf(song);
+          queue = [...allSongs];
+          
+          audioPlayer.src = `/api/songs/stream/${trackId}`;
+          audioPlayer.currentTime = currentTime;
+          audioPlayer.volume = volume;
+          document.getElementById('volumeSlider').value = volume * 100;
+          updateVolumeSlider(volume * 100);
+          
+          updatePlayerUI(song);
+          player.style.display = 'grid';
+          
+          if (isPlaying) {
+            audioPlayer.play().catch(() => {});
+            updatePlayButton(true);
+          }
+        }
+      }
+    }
+
+    function updatePlayerUI(song) {
+      document.getElementById('playerTitle').textContent = song.Title;
+      document.getElementById('playerArtist').textContent = song.Artist;
+      document.getElementById('fullscreenTitle').textContent = song.Title;
+      document.getElementById('fullscreenArtist').textContent = song.Artist;
+      
+      const coverUrl = getAlbumCover(song.TrackID);
+      document.getElementById('playerImg').innerHTML = `<img src="${coverUrl}" alt="${song.Title}" onerror="this.parentElement.innerHTML='<div class=player-img-placeholder>🎵</div>'">`;
+      document.getElementById('fullscreenImg').innerHTML = `<img src="${coverUrl}" alt="${song.Title}" onerror="this.parentElement.innerHTML='<div class=fullscreen-img-placeholder>🎵</div>'">`;
+      
+      updateLikeButton(song.TrackID);
+    }
+
+    setInterval(savePlaybackState, 1000);
+    window.addEventListener('beforeunload', savePlaybackState);
+
+    async function loadSongs() {
+      try {
+        const response = await fetch('/api/songs');
+        allSongs = await response.json();
+        originalQueue = [...allSongs];
+        queue = [...allSongs];
+        
+        artists = allSongs.reduce((acc, song) => {
+          if (!acc[song.Artist]) acc[song.Artist] = [];
+          acc[song.Artist].push(song);
+          return acc;
+        }, {});
+        
+        displaySongs(allSongs);
+        restorePlaybackState();
+      } catch (error) {
+        console.error('Error:', error);
+      }
+    }
+
+    function getAlbumCover(trackId) {
+      return `/songs/song${trackId}.png`;
+    }
+
+    function displaySongs(songs) {
+      const grid = document.getElementById('songsGrid');
+      grid.innerHTML = songs.map((song) => `
+        <div class="card">
+          <div class="card-img">
+            <img src="${getAlbumCover(song.TrackID)}" alt="${song.Title}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder>🎵</div>'">
+            <button class="play-btn" onclick="event.stopPropagation(); playSongFromAll(${allSongs.findIndex(s => s.TrackID === song.TrackID)})"></button>
+          </div>
+          <div class="card-title">${song.Title}</div>
+          <div class="card-subtitle">${song.Artist}</div>
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button onclick="event.stopPropagation(); addToQueue(${song.TrackID})" style="flex:1; padding:8px; background:var(--bg-highlight); border:1px solid var(--border); border-radius:6px; color:var(--text-base); font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='var(--primary)'" onmouseout="this.style.background='var(--bg-highlight)'">+ Queue</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function hideAllSections() {
+      ['homeSection', 'searchSection', 'artistsSection', 'artistDetailSection', 'likedSection', 'recentSection', 'queueSection'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    }
+
+    function showSearch() {
+      hideAllSections();
+      document.getElementById('searchSection').style.display = 'block';
+      document.getElementById('greeting').textContent = 'Search';
+      document.getElementById('searchInput').focus();
+      document.querySelectorAll('.nav-item')[1].classList.add('active');
+    }
+
+    function handleSearch() {
+      clearTimeout(searchTimeout);
+      const query = document.getElementById('searchInput').value.trim();
+      
+      if (!query) {
+        document.getElementById('searchSuggestions').style.display = 'none';
+        document.getElementById('searchResults').innerHTML = '';
+        return;
+      }
+      
+      searchTimeout = setTimeout(() => {
+        const matches = allSongs.filter(song => 
+          song.Title.toLowerCase().includes(query.toLowerCase()) || 
+          song.Artist.toLowerCase().includes(query.toLowerCase()) ||
+          (song.Album && song.Album.toLowerCase().includes(query.toLowerCase()))
+        );
+        
+        // Show suggestions
+        if (matches.length > 0) {
+          const suggestions = document.getElementById('searchSuggestions');
+          suggestions.innerHTML = matches.slice(0, 5).map(song => `
+            <div class="suggestion-item" onclick="selectSuggestion('${song.Title.replace(/'/g, "\\'")}')">
+              <strong>${highlightMatch(song.Title, query)}</strong>
+              <div class="suggestion-artist">${song.Artist}</div>
+            </div>
+          `).join('');
+          suggestions.style.display = 'block';
+        }
+        
+        // Show results
+        displaySearchResults(matches);
+      }, 300);
+    }
+
+    function highlightMatch(text, query) {
+      const regex = new RegExp(`(${query})`, 'gi');
+      return text.replace(regex, '<span style="color:var(--primary)">$1</span>');
+    }
+
+    function selectSuggestion(title) {
+      document.getElementById('searchInput').value = title;
+      document.getElementById('searchSuggestions').style.display = 'none';
+      handleSearch();
+    }
+
+    function displaySearchResults(songs) {
+      const grid = document.getElementById('searchResults');
+      if (songs.length === 0) {
+        grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:var(--text-subdued); padding:40px;">No results found</p>';
+        return;
+      }
+      grid.innerHTML = songs.map((song) => `
+        <div class="card">
+          <div class="card-img">
+            <img src="${getAlbumCover(song.TrackID)}" alt="${song.Title}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder>🎵</div>'">
+            <button class="play-btn" onclick="event.stopPropagation(); playSongById(${song.TrackID})"></button>
+          </div>
+          <div class="card-title">${song.Title}</div>
+          <div class="card-subtitle">${song.Artist}</div>
+        </div>
+      `).join('');
+    }
+
+    function playSongById(trackId) {
+      const index = allSongs.findIndex(s => s.TrackID === trackId);
+      playSongFromAll(index);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#searchInput') && !e.target.closest('#searchSuggestions')) {
+        document.getElementById('searchSuggestions').style.display = 'none';
+      }
+    });
+
+    function showArtists() {
+      hideAllSections();
+      document.getElementById('artistsSection').style.display = 'block';
+      document.getElementById('greeting').textContent = 'Artists';
+      document.querySelectorAll('.nav-item')[2].classList.add('active');
+      
+      const grid = document.getElementById('artistsGrid');
+      const artistCovers = {};
+      Object.keys(artists).forEach(artist => {
+        artistCovers[artist] = getAlbumCover(artists[artist][0].TrackID);
+      });
+      
+      grid.innerHTML = Object.keys(artists).map(artist => `
+        <div class="card" onclick="showArtistDetail('${artist.replace(/'/g, "\\'")}')">
+          <div class="card-img">
+            <img src="${artistCovers[artist]}" alt="${artist}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder>👤</div>'">
+          </div>
+          <div class="card-title">${artist}</div>
+          <div class="card-subtitle">${artists[artist].length} songs</div>
+        </div>
+      `).join('');
+    }
+
+    function showArtistDetail(artist) {
+      hideAllSections();
+      document.getElementById('artistDetailSection').style.display = 'block';
+      document.getElementById('artistName').textContent = artist;
+      
+      const songs = artists[artist];
+      const grid = document.getElementById('artistSongsGrid');
+      grid.innerHTML = songs.map((song) => `
+        <div class="card">
+          <div class="card-img">
+            <img src="${getAlbumCover(song.TrackID)}" alt="${song.Title}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder>🎵</div>'">
+            <button class="play-btn" onclick="event.stopPropagation(); playArtistSong('${artist.replace(/'/g, "\\'")}', ${song.TrackID})"></button>
+          </div>
+          <div class="card-title">${song.Title}</div>
+          <div class="card-subtitle">${song.Album || 'Single'}</div>
+        </div>
+      `).join('');
+    }
+
+    function backToArtists() {
+      showArtists();
+    }
+
+    function playArtistSong(artist, trackId) {
+      queue = artists[artist];
+      currentSongIndex = queue.findIndex(s => s.TrackID === trackId);
+      playSong(queue[currentSongIndex]);
+    }
+
+    function showLikedSongs() {
+      hideAllSections();
+      document.getElementById('likedSection').style.display = 'block';
+      document.getElementById('greeting').textContent = 'Liked Songs';
+      document.querySelectorAll('.nav-item')[4].classList.add('active');
+      
+      const likedSongsData = allSongs.filter(s => likedSongs.includes(s.TrackID));
+      const grid = document.getElementById('likedGrid');
+      if (likedSongsData.length === 0) {
+        grid.innerHTML = '<p style="color:var(--text-subdued); text-align:center; padding:40px;">No liked songs yet. Start liking songs!</p>';
+        return;
+      }
+      grid.innerHTML = likedSongsData.map((song) => `
+        <div class="card">
+          <div class="card-img">
+            <img src="${getAlbumCover(song.TrackID)}" alt="${song.Title}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder>🎵</div>'">
+            <button class="play-btn" onclick="event.stopPropagation(); playFromLiked(${song.TrackID})"></button>
+          </div>
+          <div class="card-title">${song.Title}</div>
+          <div class="card-subtitle">${song.Artist}</div>
+        </div>
+      `).join('');
+    }
+
+    function playFromLiked(trackId) {
+      queue = allSongs.filter(s => likedSongs.includes(s.TrackID));
+      currentSongIndex = queue.findIndex(s => s.TrackID === trackId);
+      playSong(queue[currentSongIndex]);
+    }
+
+    function showRecentlyPlayed() {
+      hideAllSections();
+      document.getElementById('recentSection').style.display = 'block';
+      document.getElementById('greeting').textContent = 'Recently Played';
+      document.querySelectorAll('.nav-item')[5].classList.add('active');
+      
+      const grid = document.getElementById('recentGrid');
+      if (recentlyPlayed.length === 0) {
+        grid.innerHTML = '<p style="color:var(--text-subdued); text-align:center; padding:40px;">No recently played songs</p>';
+        return;
+      }
+      grid.innerHTML = recentlyPlayed.map((song) => `
+        <div class="card">
+          <div class="card-img">
+            <img src="${getAlbumCover(song.TrackID)}" alt="${song.Title}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder>🎵</div>'">
+            <button class="play-btn" onclick="event.stopPropagation(); playFromRecent(${song.TrackID})"></button>
+          </div>
+          <div class="card-title">${song.Title}</div>
+          <div class="card-subtitle">${song.Artist}</div>
+        </div>
+      `).join('');
+    }
+
+    function playFromRecent(trackId) {
+      queue = recentlyPlayed;
+      currentSongIndex = queue.findIndex(s => s.TrackID === trackId);
+      playSong(queue[currentSongIndex]);
+    }
+
+    function showQueue() {
+      hideAllSections();
+      document.getElementById('queueSection').style.display = 'block';
+      document.getElementById('greeting').textContent = 'Queue';
+      document.querySelectorAll('.nav-item')[6].classList.add('active');
+      
+      const grid = document.getElementById('queueGrid');
+      if (queue.length === 0) {
+        grid.innerHTML = '<p style="color:var(--text-subdued); text-align:center; padding:40px;">Queue is empty</p>';
+        return;
+      }
+      grid.innerHTML = queue.map((song, index) => `
+        <div class="card" style="${index === currentSongIndex ? 'border:2px solid var(--primary);' : ''}">
+          <div class="card-img">
+            <img src="${getAlbumCover(song.TrackID)}" alt="${song.Title}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder>🎵</div>'">
+            <button class="play-btn" onclick="event.stopPropagation(); playFromQueue(${index})"></button>
+          </div>
+          <div class="card-title">${song.Title}</div>
+          <div class="card-subtitle">${song.Artist}</div>
+        </div>
+      `).join('');
+    }
+
+    function playFromQueue(index) {
+      currentSongIndex = index;
+      playSong(queue[currentSongIndex]);
+    }
+
+    function clearQueue() {
+      if (confirm('Clear all songs from queue?')) {
+        queue = [];
+        currentSongIndex = 0;
+        showQueue();
+      }
+    }
+
+    function addToQueue(trackId) {
+      const song = allSongs.find(s => s.TrackID === trackId);
+      if (song) {
+        queue.push(song);
+        showNotification('✓ Added to queue');
+      }
+    }
+
+    function showNotification(text) {
+      const notif = document.createElement('div');
+      notif.className = 'message success';
+      notif.textContent = text;
+      notif.style.position = 'fixed';
+      notif.style.top = '24px';
+      notif.style.right = '24px';
+      notif.style.zIndex = '9999';
+      notif.style.minWidth = '200px';
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 2000);
+    }
+
+    function playSongFromAll(index) {
+      currentSongIndex = index;
+      queue = [...allSongs];
+      playSong(queue[currentSongIndex]);
+    }
+
+    function playSong(song) {
+      if (!song) return;
+      
+      // Pause temporarily to prevent stutter
+      const wasPlaying = !audioPlayer.paused;
+      const oldTime = audioPlayer.currentTime;
+      
+      audioPlayer.src = `/api/songs/stream/${song.TrackID}`;
+      
+      if (wasPlaying) {
+        audioPlayer.play();
+      }
+      
+      updatePlayerUI(song);
+      addToRecentlyPlayed(song);
+      player.style.display = 'grid';
+      updatePlayButton(true);
+      savePlaybackState();
+    }
+
+    function updatePlayButton(isPlaying) {
+      const btns = document.querySelectorAll('.play-pause-btn');
+      btns.forEach(btn => {
+        if (isPlaying) {
+          btn.classList.add('playing');
+        } else {
+          btn.classList.remove('playing');
+        }
+      });
+    }
+
+    function togglePlay() {
+      if (audioPlayer.paused) {
+        audioPlayer.play();
+        updatePlayButton(true);
+      } else {
+        audioPlayer.pause();
+        updatePlayButton(false);
+      }
+      savePlaybackState();
+    }
+
+    function nextSong() {
+      if (repeatMode === 'one') {
+        audioPlayer.currentTime = 0;
+        audioPlayer.play();
+        return;
+      }
+      if (currentSongIndex < queue.length - 1) {
+        currentSongIndex++;
+      } else if (repeatMode === 'all') {
+        currentSongIndex = 0;
+      } else return;
+      playSong(queue[currentSongIndex]);
+    }
+
+    function previousSong() {
+      if (audioPlayer.currentTime > 3) {
+        audioPlayer.currentTime = 0;
+      } else if (currentSongIndex > 0) {
+        currentSongIndex--;
+        playSong(queue[currentSongIndex]);
+      }
+    }
+
+    function toggleShuffle() {
+      isShuffleOn = !isShuffleOn;
+      document.querySelectorAll('.shuffle-btn').forEach(btn => btn.classList.toggle('active'));
+    }
+
+    function toggleRepeat() {
+      const modes = ['off', 'all', 'one'];
+      repeatMode = modes[(modes.indexOf(repeatMode) + 1) % 3];
+      const btns = document.querySelectorAll('.repeat-btn');
+      btns.forEach(btn => {
+        btn.classList.toggle('active', repeatMode !== 'off');
+      });
+    }
+
+    function seekTo(event) {
+      const bar = event.currentTarget;
+      const time = (event.offsetX / bar.offsetWidth) * audioPlayer.duration;
+      audioPlayer.currentTime = time;
+      savePlaybackState();
+    }
+
+    function formatTime(sec) {
+      if (isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    audioPlayer.addEventListener('timeupdate', () => {
+      const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+      document.getElementById('progress').style.width = progress + '%';
+      document.getElementById('fullscreenProgress').style.width = progress + '%';
+      document.getElementById('currentTime').textContent = formatTime(audioPlayer.currentTime);
+      document.getElementById('fullscreenCurrentTime').textContent = formatTime(audioPlayer.currentTime);
+    });
+
+    audioPlayer.addEventListener('loadedmetadata', () => {
+      document.getElementById('totalTime').textContent = formatTime(audioPlayer.duration);
+      document.getElementById('fullscreenTotalTime').textContent = formatTime(audioPlayer.duration);
+    });
+
+    audioPlayer.addEventListener('play', () => updatePlayButton(true));
+    audioPlayer.addEventListener('pause', () => updatePlayButton(false));
+    audioPlayer.addEventListener('ended', nextSong);
+
+    function updateVolumeSlider(value) {
+      const slider = document.getElementById('volumeSlider');
+      slider.style.background = `linear-gradient(to right, var(--primary) 0%, var(--primary) ${value}%, var(--bg-highlight) ${value}%, var(--bg-highlight) 100%)`;
+    }
+
+    function changeVolume() {
+      const volume = document.getElementById('volumeSlider').value / 100;
+      audioPlayer.volume = volume;
+      updateVolumeIcon(volume);
+      updateVolumeSlider(document.getElementById('volumeSlider').value);
+      savePlaybackState();
+    }
+
+    function updateVolumeIcon(volume) {
+      const btn = document.getElementById('volumeBtn');
+      if (volume === 0) btn.textContent = '🔇';
+      else if (volume < 0.5) btn.textContent = '🔉';
+      else btn.textContent = '🔊';
+    }
+
+    function toggleMute() {
+      if (audioPlayer.volume > 0) {
+        audioPlayer.dataset.prevVolume = audioPlayer.volume;
+        audioPlayer.volume = 0;
+        document.getElementById('volumeSlider').value = 0;
+        updateVolumeSlider(0);
+        updateVolumeIcon(0);
+      } else {
+        const prevVol = audioPlayer.dataset.prevVolume || 1;
+        audioPlayer.volume = prevVol;
+        document.getElementById('volumeSlider').value = prevVol * 100;
+        updateVolumeSlider(prevVol * 100);
+        updateVolumeIcon(prevVol);
+      }
+    }
+
+    function toggleLike() {
+      if (!queue[currentSongIndex]) return;
+      const id = queue[currentSongIndex].TrackID;
+      const index = likedSongs.indexOf(id);
+      if (index > -1) likedSongs.splice(index, 1);
+      else likedSongs.push(id);
+      localStorage.setItem('likedSongs', JSON.stringify(likedSongs));
+      updateLikeButton(id);
+    }
+
+    function updateLikeButton(id) {
+      document.getElementById('likeBtn').textContent = likedSongs.includes(id) ? '💚' : '🤍';
+    }
+
+    function addToRecentlyPlayed(song) {
+      recentlyPlayed = recentlyPlayed.filter(s => s.TrackID !== song.TrackID);
+      recentlyPlayed.unshift(song);
+      recentlyPlayed = recentlyPlayed.slice(0, 20);
+      localStorage.setItem('recentlyPlayed', JSON.stringify(recentlyPlayed));
+    }
+
+    function openFullscreen() {
+      document.getElementById('fullscreenPlayer').classList.add('active');
+    }
+
+    function closeFullscreen() {
+      document.getElementById('fullscreenPlayer').classList.remove('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        audioPlayer.currentTime = Math.min(audioPlayer.currentTime + 5, audioPlayer.duration);
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        audioPlayer.currentTime = Math.max(audioPlayer.currentTime - 5, 0);
+      }
+    });
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('playbackState');
+        localStorage.clear();
+        window.location.href = 'login.html';
+      }
+    }
+
+    updateVolumeSlider(100);
+    loadSongs();
+  </script>
+</body>
+</html>

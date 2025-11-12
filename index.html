@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoundSync - Your Music, Your Way</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(30, 215, 96, 0.15), transparent 60%);
+      animation: pulse 10s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1000px;
+    }
+    .hero-logo {
+      font-size: 120px;
+      margin-bottom: 32px;
+      animation: float 4s ease-in-out infinite;
+      filter: drop-shadow(0 8px 24px rgba(30, 215, 96, 0.5));
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-24px) rotate(5deg); }
+    }
+    .hero h1 {
+      font-size: 80px;
+      font-weight: 900;
+      margin-bottom: 24px;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #ffffff, #1ed760);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-tagline {
+      font-size: 28px;
+      margin-bottom: 56px;
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .hero-btn {
+      padding: 20px 56px;
+      font-size: 18px;
+      border-radius: 32px;
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+      letter-spacing: 0.5px;
+    }
+    .btn-green {
+      background: #1ed760;
+      color: #000;
+      box-shadow: 0 12px 32px rgba(30, 215, 96, 0.3);
+    }
+    .btn-green:hover {
+      background: #1fdf64;
+      transform: translateY(-4px);
+      box-shadow: 0 20px 48px rgba(30, 215, 96, 0.5);
+    }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(10px);
+    }
+    .btn-outline:hover {
+      background: white;
+      color: #1e3c72;
+      border-color: white;
+      transform: translateY(-4px);
+    }
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 48px; }
+      .hero-tagline { font-size: 20px; }
+      .hero-btns { flex-direction: column; width: 100%; max-width: 320px; }
+      .hero-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-logo">🎵</div>
+      <h1>SoundSync</h1>
+      <p class="hero-tagline">Listen to your favorite songs. Create playlists. Discover artists. All in one place.</p>
+      <div class="hero-btns">
+        <a href="signup.html" class="hero-btn btn-green">Sign up free</a>
+        <a href="login.html" class="hero-btn btn-outline">Log in</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    if (localStorage.getItem('userId')) window.location.href = 'browse.html';
+  </script>
+</body>
+</html>
